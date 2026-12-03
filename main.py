@@ -6,10 +6,17 @@ Writes a single-sentence product review of adulthood to /output/entry.txt.
 The review keeps the voice of a one-star store review: a buyer's complaint
 about the product called adulthood, naming the specific adult pains (rent,
 exhaustion, missing instructions) in as few words as possible.
+
+The sentence itself is a fixed constant below; nothing here generates or
+rephrases it. The checks in main() only guard the entry rules — one line,
+one sentence, at most 160 characters and 25 words — so the file written to
+/output/entry.txt is always exactly that sentence plus a trailing newline.
 """
 
 from pathlib import Path
 
+# The entry, word for word. Kept as one constant so the review can never
+# drift between runs: the same sentence is validated and written every time.
 SENTENCE = (
     "One star: adulthood promised freedom, then charged me rent, "
     "auto-renewed my exhaustion, and never sent the instructions."
@@ -20,6 +27,8 @@ OUTPUT_PATH = Path("/output/entry.txt")
 
 def main() -> None:
     sentence = SENTENCE.strip()
+    # Guard the entry rules before writing anything, so a bad sentence
+    # fails loudly instead of producing a file that would be rejected.
     if not sentence:
         raise ValueError("entry sentence must not be blank")
     if "\n" in sentence or "\r" in sentence:
